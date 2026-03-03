@@ -4,151 +4,115 @@
  */
 package ph.motorph.ui;
 
+import java.awt.event.ActionListener;
+import javax.swing.JFrame;
+
+
 public class EmployeeForm extends javax.swing.JFrame {
-
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EmployeeForm.class.getName());
     
-    // Class Variables
-    private ph.motorph.service.EmployeeDirectory directory;
-    private int currentEmployeeId = -1; // -1 means we are Adding a new employee
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EmployeeForm.class.getName());
 
-    // ---------------------------------------------------------
-    // CONSTRUCTOR 1: Use this for "ADD" Mode
-    // ---------------------------------------------------------
-    public EmployeeForm(ph.motorph.service.EmployeeDirectory directory) {
-        this.directory = directory;
+    /**
+     * Creates new form EmployeeForm
+     */
+    public EmployeeForm() {
         initComponents();
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE); 
-        
-        setupComboBoxes();
-        clearDefaultText(); 
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     }
-
-    // ---------------------------------------------------------
-    // CONSTRUCTOR 2: Use this for "VIEW" or "EDIT" Mode
-    // ---------------------------------------------------------
-    public EmployeeForm(ph.motorph.service.EmployeeDirectory directory, ph.motorph.model.employee.Employee emp, boolean isViewOnly) {
-        this.directory = directory;
-        this.currentEmployeeId = emp.getEmployeeNumber(); 
-        initComponents();
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+    //Getters
+    public String getLastName() { return txtLastName.getText().trim(); }
+    public String getFirstName() { return txtFirstName.getText().trim(); }
+    public String getBirthday() { return txtBirthday.getText().trim(); }
+    public String getAddress() { return txtAddress.getText().trim(); }
+    public String getPhoneNumber() { return txtPhoneNumber.getText().trim(); }
+    public String getSss() { return txtSss.getText().trim(); }
+    public String getPhilHealth() { return txtPhilHealth.getText().trim(); }
+    public String getTin() { return txtTin.getText().trim(); }
+    public String getPagibig() { return txtPagibig.getText().trim(); }
+    public String getBasicSalary() { return txtBasicSalary.getText().trim(); }
+    public String getRiceSubsidy() { return txtRiceSubsidy.getText().trim(); }
+    public String getPhoneAllowance() { return txtPhoneAllowance.getText().trim(); }
+    public String getClothingAllowance() { return txtClothingAllowance.getText().trim(); }
+    public String getGrossSemiMonthly() { return txtGrossSemiMonthly.getText().trim(); }
+    public String getHourlyRate() { return txtHourlyRate.getText().trim(); }
+    
+    public String getStatus(){Object selected = cmbStatus.getSelectedItem(); return selected !=null ? selected.toString() : "";}
+    public String getPosition(){Object selected = cmbPosition.getSelectedItem(); return selected !=null ? selected.toString() : "";}
+    public String getSupervisor(){Object selected = cmbSupervisor.getSelectedItem(); return selected !=null ? selected.toString() : "";}
+    
+    //Setters
+    public void setLastName(String text) { txtLastName.setText(text); }
+    public void setFirstName(String text) { txtFirstName.setText(text); }
+    public void setBirthday(String text) { txtBirthday.setText(text); }
+    public void setAddress(String text) { txtAddress.setText(text); }
+    public void setPhoneNumber(String text) { txtPhoneNumber.setText(text); }
+    public void setSss(String text) { txtSss.setText(text); }
+    public void setPhilHealth(String text) { txtPhilHealth.setText(text); }
+    public void setTin(String text) { txtTin.setText(text); }
+    public void setPagibig(String text) { txtPagibig.setText(text); }
+    public void setBasicSalary(String text) { txtBasicSalary.setText(text); }
+    public void setRiceSubsidy(String text) { txtRiceSubsidy.setText(text); }
+    public void setPhoneAllowance(String text) { txtPhoneAllowance.setText(text); }
+    public void setClothingAllowance(String text) { txtClothingAllowance.setText(text); }
+    public void setGrossSemiMonthly(String text) { txtGrossSemiMonthly.setText(text); }
+    public void setHourlyRate(String text) { txtHourlyRate.setText(text); }
+    
+    public void setStatus(String status){cmbStatus.setSelectedItem(status);}
+    public void setPosition(String position){cmbPosition.setSelectedItem(position);}
+    public void setSupervisor(String supervisor){cmbSupervisor.setSelectedItem(supervisor);}
+    public void setAvailableStatuses(String[] statuses) {cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(statuses));}
+    
+    //Populate combo box choices
+    public void setAvailablePositions(String[] positions) {cmbPosition.setModel(new javax.swing.DefaultComboBoxModel<>(positions));}
+    public void setAvailableSupervisors(String[] supervisors) {cmbSupervisor.setModel(new javax.swing.DefaultComboBoxModel<>(supervisors));}
+   
+    
+    
+    
+    public void setFormMode(String mode) {
+        // If mode is "VIEW", isEditable will be false. Otherwise, it will be true.
+        boolean isEditable = !"VIEW".equals(mode);
         
-        setupComboBoxes();
-        populateData(emp);
-
-        if (isViewOnly) {
-            lockFieldsForViewOnly();
-        }
-    }
-
-    // ---------------------------------------------------------
-    // HELPER METHODS FOR SETUP
-    // ---------------------------------------------------------
-    private void setupComboBoxes() {
-        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Regular", "Probationary"}));
+        // 1. Lock/Unlock Text Fields
+        txtFirstName.setEditable(isEditable);
+        txtLastName.setEditable(isEditable);
+        txtBirthday.setEditable(isEditable);
+        txtAddress.setEditable(isEditable);
+        txtPhoneNumber.setEditable(isEditable);
+        txtSss.setEditable(isEditable);
+        txtPhilHealth.setEditable(isEditable);
+        txtTin.setEditable(isEditable);
+        txtPagibig.setEditable(isEditable);
         
-        // The UI asks the Service for the dynamic arrays
-        cmbPosition.setModel(new javax.swing.DefaultComboBoxModel<>(directory.getAvailablePositions()));
-        cmbSupervisor.setModel(new javax.swing.DefaultComboBoxModel<>(directory.getAvailableSupervisors()));
-    }
-
-    private void clearDefaultText() {
-        txtLastName.setText(""); txtFirstName.setText(""); txtBirthday.setText("");
-        txtAddress.setText(""); txtPhoneNumber.setText(""); txtSss.setText("");
-        txtPhilHealth.setText(""); txtTIN.setText(""); txtPAGIBIG.setText("");
-        txtBasicSalary.setText(""); txtRiceSubsidy.setText(""); txtPhoneAllowance.setText("");
-        txClothingAllowance.setText(""); txtGrossSemiMonthly.setText(""); txtHourlyRate.setText("");
-    }
-
-    private void populateData(ph.motorph.model.employee.Employee emp) {
-        java.time.format.DateTimeFormatter dateFormatter = java.time.format.DateTimeFormatter.ofPattern("MM/dd/yyyy");
-
-        txtLastName.setText(emp.getLastName());
-        txtFirstName.setText(emp.getFirstName());
-        txtBirthday.setText(emp.getDetails().getBirthday().format(dateFormatter));
-        txtAddress.setText(emp.getDetails().getAddress());
-        txtPhoneNumber.setText(emp.getDetails().getPhone());
-        txtSss.setText(emp.getDetails().getSss());
-        txtPhilHealth.setText(emp.getDetails().getPhilHealth());
-        txtTIN.setText(emp.getDetails().getTin());
-        txtPAGIBIG.setText(emp.getDetails().getPagIbig());
+        txtBasicSalary.setEditable(isEditable);
+        txtRiceSubsidy.setEditable(isEditable);
+        txtPhoneAllowance.setEditable(isEditable);
+        txtClothingAllowance.setEditable(isEditable); // Note: kept your 'tx' variable name
+        txtGrossSemiMonthly.setEditable(isEditable);
+        txtHourlyRate.setEditable(isEditable);
         
-        java.text.DecimalFormat df = new java.text.DecimalFormat("#.##");
-        txtBasicSalary.setText(df.format(emp.getCompensation().getBasicSalary()));
-        txtRiceSubsidy.setText(df.format(emp.getCompensation().getRiceSubsidy()));
-        txtPhoneAllowance.setText(df.format(emp.getCompensation().getPhoneAllowance()));
-        txClothingAllowance.setText(df.format(emp.getCompensation().getClothingAllowance()));
-        txtGrossSemiMonthly.setText(df.format(emp.getCompensation().getSemiMonthlyGross()));
-        txtHourlyRate.setText(df.format(emp.getCompensation().getHourlyRate()));
-
-        cmbStatus.setSelectedItem(emp.getPosition().getEmploymentStatus());
-        cmbPosition.setSelectedItem(emp.getPosition().getTitle());
+        // 2. Lock/Unlock Combo Boxes
+        cmbStatus.setEnabled(isEditable);
+        cmbPosition.setEnabled(isEditable);
+        cmbSupervisor.setEnabled(isEditable);
         
-        String supervisorToSelect = emp.getPosition().getImmediateSupervisor();
-        if (supervisorToSelect == null || supervisorToSelect.equals("N/A") || supervisorToSelect.equals("None")) {
-            cmbSupervisor.setSelectedItem("None");
-        } else {
-            cmbSupervisor.setSelectedItem(supervisorToSelect);
-        }
-    }
-
-    private void lockFieldsForViewOnly() {
-        txtLastName.setEditable(false); txtFirstName.setEditable(false); txtBirthday.setEditable(false);
-        txtAddress.setEditable(false); txtPhoneNumber.setEditable(false); txtSss.setEditable(false);
-        txtPhilHealth.setEditable(false); txtTIN.setEditable(false); txtPAGIBIG.setEditable(false);
-        txtBasicSalary.setEditable(false); txtRiceSubsidy.setEditable(false); txtPhoneAllowance.setEditable(false);
-        txClothingAllowance.setEditable(false); txtGrossSemiMonthly.setEditable(false); txtHourlyRate.setEditable(false);
-        
-        cmbStatus.setEnabled(false); cmbPosition.setEnabled(false); cmbSupervisor.setEnabled(false);
-        
-        // Hide the save button if they are only viewing
+        // 3. Hide the Save Button if they are only viewing
         if (btnSave != null) {
-            btnSave.setVisible(false);
+            btnSave.setVisible(isEditable);
+        }
+        
+        // UX Bonus: Change the "Cancel" button text to "Close" when in View mode
+        if (btnCancel != null) {
+            btnCancel.setText(isEditable ? "Cancel" : "Close");
         }
     }
+    
+    //Event listeners
+    public void addSaveListener(ActionListener listener) {btnSave.addActionListener(listener);}
+    public void addCancelListener(ActionListener listener) {btnCancel.addActionListener(listener);}
+    public void displayErrorMessage(String message) {javax.swing.JOptionPane.showMessageDialog(this, message, "Error", javax.swing.JOptionPane.ERROR_MESSAGE);}
+    public void displaySuccessMessage(String message) {javax.swing.JOptionPane.showMessageDialog(this, message, "Success", javax.swing.JOptionPane.INFORMATION_MESSAGE);}
 
-    // ---------------------------------------------------------
-    // ACTION METHODS
-    // ---------------------------------------------------------
-    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {                                        
-        try {
-            // The UI's ONLY job is to harvest the text from the screen and pass it to the Service
-            directory.saveOrUpdateEmployee(
-                currentEmployeeId,
-                txtLastName.getText().trim(),
-                txtFirstName.getText().trim(),
-                txtBirthday.getText().trim(),
-                txtAddress.getText().trim(),
-                txtPhoneNumber.getText().trim(),
-                txtSss.getText().trim(),
-                txtPhilHealth.getText().trim(),
-                txtTIN.getText().trim(),
-                txtPAGIBIG.getText().trim(),
-                cmbStatus.getSelectedItem().toString(),
-                cmbPosition.getSelectedItem().toString(),
-                cmbSupervisor.getSelectedItem().toString(),
-                txtBasicSalary.getText().trim(),
-                txtRiceSubsidy.getText().trim(),
-                txtPhoneAllowance.getText().trim(),
-                txClothingAllowance.getText().trim(), // Note: Kept your typo txClothingAllowance
-                txtGrossSemiMonthly.getText().trim(),
-                txtHourlyRate.getText().trim()
-            );
-
-            javax.swing.JOptionPane.showMessageDialog(this, "Employee saved successfully!", "Success", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-            
-            // If you have a reference back to EmployeeManagementUI, you'd refresh the table here.
-            // For now, closing the form is standard.
-            this.dispose(); 
-
-        } catch (java.time.format.DateTimeParseException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Invalid Date Format. Please use MM/dd/yyyy", "Input Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-        } catch (NumberFormatException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Invalid Number Format. Please check salary and allowances. Do not include commas.", "Input Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-        } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "An error occurred: " + e.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
-        }
-    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -158,27 +122,16 @@ public class EmployeeForm extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
         lblLastName = new javax.swing.JLabel();
         lblFirstName = new javax.swing.JLabel();
         lblBirthday = new javax.swing.JLabel();
         lblAddress = new javax.swing.JLabel();
         lblPhoneNumber = new javax.swing.JLabel();
         lblSss = new javax.swing.JLabel();
-        lblPhilhealth = new javax.swing.JLabel();
-        lblTIN = new javax.swing.JLabel();
-        lblPAGIBIG = new javax.swing.JLabel();
-        lblStatus = new javax.swing.JLabel();
-        cmbStatus = new javax.swing.JComboBox<>();
-        lblPosition = new javax.swing.JLabel();
-        cmbPosition = new javax.swing.JComboBox<>();
-        lblSupervisor = new javax.swing.JLabel();
-        cmbSupervisor = new javax.swing.JComboBox<>();
-        lblBasicSalary = new javax.swing.JLabel();
-        lblRiceSubsidy = new javax.swing.JLabel();
-        lblPhoneAllowance = new javax.swing.JLabel();
-        lblClothingAllowance = new javax.swing.JLabel();
-        lblGrossSemiMonthly = new javax.swing.JLabel();
-        lblHourlyRate = new javax.swing.JLabel();
+        lblPhilHealth = new javax.swing.JLabel();
+        lblTin = new javax.swing.JLabel();
+        lblPagIbig = new javax.swing.JLabel();
         txtLastName = new javax.swing.JTextField();
         txtFirstName = new javax.swing.JTextField();
         txtBirthday = new javax.swing.JTextField();
@@ -186,14 +139,28 @@ public class EmployeeForm extends javax.swing.JFrame {
         txtPhoneNumber = new javax.swing.JTextField();
         txtSss = new javax.swing.JTextField();
         txtPhilHealth = new javax.swing.JTextField();
-        txtTIN = new javax.swing.JTextField();
-        txtPAGIBIG = new javax.swing.JTextField();
+        txtTin = new javax.swing.JTextField();
+        txtPagibig = new javax.swing.JTextField();
+        lblStatus = new javax.swing.JLabel();
+        cmbStatus = new javax.swing.JComboBox<>();
+        lblPosition = new javax.swing.JLabel();
+        cmbPosition = new javax.swing.JComboBox<>();
+        lblSupervisor = new javax.swing.JLabel();
+        cmbSupervisor = new javax.swing.JComboBox<>();
+        lblBasicSalary = new javax.swing.JLabel();
         txtBasicSalary = new javax.swing.JTextField();
+        lblRiceSubsidy = new javax.swing.JLabel();
         txtRiceSubsidy = new javax.swing.JTextField();
+        lblPhoneAllowance = new javax.swing.JLabel();
         txtPhoneAllowance = new javax.swing.JTextField();
-        txClothingAllowance = new javax.swing.JTextField();
+        lblClothingAllowance = new javax.swing.JLabel();
+        txtClothingAllowance = new javax.swing.JTextField();
+        lblGrossSemiMonthly = new javax.swing.JLabel();
         txtGrossSemiMonthly = new javax.swing.JTextField();
+        lblHourlyRate = new javax.swing.JLabel();
         txtHourlyRate = new javax.swing.JTextField();
+        btnCancel = new javax.swing.JButton();
+        btnSave = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -207,13 +174,17 @@ public class EmployeeForm extends javax.swing.JFrame {
 
         lblPhoneNumber.setText("Phone Number");
 
-        lblSss.setText("SSS #");
+        lblSss.setText("SSS#");
 
-        lblPhilhealth.setText("Philhealth #");
+        lblPhilHealth.setText("PhilHealth#");
 
-        lblTIN.setText("TIN #");
+        lblTin.setText("TIN#");
 
-        lblPAGIBIG.setText("Pag-ibig #");
+        lblPagIbig.setText("Pag-ibig#");
+
+        txtLastName.addActionListener(this::txtLastNameActionPerformed);
+
+        txtPagibig.addActionListener(this::txtPagibigActionPerformed);
 
         lblStatus.setText("Status");
 
@@ -223,7 +194,7 @@ public class EmployeeForm extends javax.swing.JFrame {
 
         cmbPosition.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        lblSupervisor.setText("Immediate Supervisor");
+        lblSupervisor.setText("Supervisor");
 
         cmbSupervisor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
@@ -233,188 +204,194 @@ public class EmployeeForm extends javax.swing.JFrame {
 
         lblPhoneAllowance.setText("Phone Allowance");
 
-        lblClothingAllowance.setText("Clothng Allowance");
+        lblClothingAllowance.setText("Clothing Allowance");
 
         lblGrossSemiMonthly.setText("Gross-Semi Monthly");
 
         lblHourlyRate.setText("Hourly Rate");
 
-        txtLastName.setText("jTextField1");
+        btnCancel.setText("Cancel");
 
-        txtFirstName.setText("jTextField2");
+        btnSave.setText("Save");
 
-        txtBirthday.setText("jTextField3");
-
-        txtAddress.setText("jTextField4");
-
-        txtPhoneNumber.setText("jTextField5");
-
-        txtSss.setText("jTextField6");
-
-        txtPhilHealth.setText("jTextField7");
-
-        txtTIN.setText("jTextField8");
-
-        txtPAGIBIG.setText("jTextField9");
-
-        txtBasicSalary.setText("jTextField10");
-
-        txtRiceSubsidy.setText("jTextField11");
-
-        txtPhoneAllowance.setText("jTextField12");
-
-        txClothingAllowance.setText("jTextField13");
-
-        txtGrossSemiMonthly.setText("jTextField14");
-
-        txtHourlyRate.setText("jTextField15");
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblLastName)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(txtLastName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblFirstName)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(txtFirstName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblBirthday)
+                            .addGap(55, 55, 55)
+                            .addComponent(txtBirthday, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(lblAddress)
+                        .addGap(55, 55, 55)
+                        .addComponent(txtAddress, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(lblPhoneNumber)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtPhoneNumber, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblSss)
+                            .addComponent(lblPhilHealth)
+                            .addComponent(lblTin)
+                            .addComponent(lblPagIbig))
+                        .addGap(39, 39, 39)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtPagibig, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtTin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtPhilHealth, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtSss, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addGap(95, 95, 95)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(lblPhoneAllowance)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtPhoneAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblStatus)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblPosition)
+                            .addGap(34, 34, 34)
+                            .addComponent(cmbPosition, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblSupervisor)
+                            .addGap(18, 18, 18)
+                            .addComponent(cmbSupervisor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblBasicSalary)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(txtBasicSalary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addComponent(lblRiceSubsidy)
+                            .addGap(18, 18, 18)
+                            .addComponent(txtRiceSubsidy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(lblClothingAllowance)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtClothingAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(btnCancel)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lblGrossSemiMonthly)
+                                    .addComponent(lblHourlyRate))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtHourlyRate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(txtGrossSemiMonthly, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnSave)))
+                .addContainerGap(47, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblLastName)
+                    .addComponent(txtLastName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblStatus)
+                    .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblFirstName)
+                    .addComponent(txtFirstName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblPosition)
+                    .addComponent(cmbPosition, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblBirthday)
+                    .addComponent(txtBirthday, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblSupervisor)
+                    .addComponent(cmbSupervisor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblAddress)
+                    .addComponent(txtAddress, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblBasicSalary)
+                    .addComponent(txtBasicSalary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPhoneNumber)
+                    .addComponent(txtPhoneNumber, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblRiceSubsidy)
+                    .addComponent(txtRiceSubsidy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblSss)
+                    .addComponent(txtSss, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblPhoneAllowance)
+                    .addComponent(txtPhoneAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPhilHealth)
+                    .addComponent(txtPhilHealth, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblClothingAllowance)
+                    .addComponent(txtClothingAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTin)
+                    .addComponent(txtTin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblGrossSemiMonthly)
+                    .addComponent(txtGrossSemiMonthly, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPagIbig)
+                    .addComponent(txtPagibig, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblHourlyRate)
+                    .addComponent(txtHourlyRate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 56, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnCancel)
+                    .addComponent(btnSave))
+                .addContainerGap())
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblPAGIBIG)
-                        .addGap(45, 45, 45)
-                        .addComponent(txtPAGIBIG, javax.swing.GroupLayout.DEFAULT_SIZE, 92, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(lblTIN)
-                            .addGap(74, 74, 74)
-                            .addComponent(txtTIN, javax.swing.GroupLayout.DEFAULT_SIZE, 92, Short.MAX_VALUE))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(lblPhilhealth)
-                            .addGap(37, 37, 37)
-                            .addComponent(txtPhilHealth))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(lblSss)
-                            .addGap(69, 69, 69)
-                            .addComponent(txtSss))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(lblPhoneNumber)
-                            .addGap(18, 18, 18)
-                            .addComponent(txtPhoneNumber))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(lblAddress)
-                            .addGap(55, 55, 55)
-                            .addComponent(txtAddress))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(lblBirthday)
-                            .addGap(55, 55, 55)
-                            .addComponent(txtBirthday))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(lblFirstName)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(txtFirstName, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                            .addComponent(lblLastName)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(txtLastName, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addGap(91, 91, 91)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblHourlyRate)
-                        .addGap(18, 18, 18)
-                        .addComponent(txtHourlyRate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblGrossSemiMonthly)
-                        .addGap(18, 18, 18)
-                        .addComponent(txtGrossSemiMonthly, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblClothingAllowance)
-                        .addGap(18, 18, 18)
-                        .addComponent(txClothingAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblRiceSubsidy)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(txtRiceSubsidy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblBasicSalary)
-                        .addGap(18, 18, 18)
-                        .addComponent(txtBasicSalary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblSupervisor)
-                        .addGap(18, 18, 18)
-                        .addComponent(cmbSupervisor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblStatus)
-                            .addComponent(lblPosition))
-                        .addGap(38, 38, 38)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(cmbPosition, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblPhoneAllowance)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtPhoneAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(141, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(23, 23, 23))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(29, 29, 29)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblLastName)
-                    .addComponent(lblStatus)
-                    .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtLastName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblFirstName)
-                    .addComponent(lblPosition)
-                    .addComponent(cmbPosition, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtFirstName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblBirthday)
-                    .addComponent(lblSupervisor)
-                    .addComponent(cmbSupervisor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtBirthday, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblAddress)
-                    .addComponent(lblBasicSalary)
-                    .addComponent(txtAddress, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtBasicSalary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(9, 9, 9)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblPhoneNumber)
-                    .addComponent(lblRiceSubsidy)
-                    .addComponent(txtPhoneNumber, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtRiceSubsidy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblSss)
-                    .addComponent(lblPhoneAllowance)
-                    .addComponent(txtSss, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtPhoneAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblPhilhealth)
-                    .addComponent(lblClothingAllowance)
-                    .addComponent(txtPhilHealth, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txClothingAllowance, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTIN)
-                    .addComponent(lblGrossSemiMonthly)
-                    .addComponent(txtTIN, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtGrossSemiMonthly, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblPAGIBIG)
-                    .addComponent(lblHourlyRate)
-                    .addComponent(txtPAGIBIG, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtHourlyRate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(85, Short.MAX_VALUE))
+                .addGap(16, 16, 16)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(47, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtLastNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLastNameActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtLastNameActionPerformed
+
+    private void txtPagibigActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPagibigActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPagibigActionPerformed
 
     /**
      * @param args the command line arguments
@@ -442,9 +419,12 @@ public class EmployeeForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancel;
+    private javax.swing.JButton btnSave;
     private javax.swing.JComboBox<String> cmbPosition;
     private javax.swing.JComboBox<String> cmbStatus;
     private javax.swing.JComboBox<String> cmbSupervisor;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JLabel lblAddress;
     private javax.swing.JLabel lblBasicSalary;
     private javax.swing.JLabel lblBirthday;
@@ -453,8 +433,8 @@ public class EmployeeForm extends javax.swing.JFrame {
     private javax.swing.JLabel lblGrossSemiMonthly;
     private javax.swing.JLabel lblHourlyRate;
     private javax.swing.JLabel lblLastName;
-    private javax.swing.JLabel lblPAGIBIG;
-    private javax.swing.JLabel lblPhilhealth;
+    private javax.swing.JLabel lblPagIbig;
+    private javax.swing.JLabel lblPhilHealth;
     private javax.swing.JLabel lblPhoneAllowance;
     private javax.swing.JLabel lblPhoneNumber;
     private javax.swing.JLabel lblPosition;
@@ -462,21 +442,21 @@ public class EmployeeForm extends javax.swing.JFrame {
     private javax.swing.JLabel lblSss;
     private javax.swing.JLabel lblStatus;
     private javax.swing.JLabel lblSupervisor;
-    private javax.swing.JLabel lblTIN;
-    private javax.swing.JTextField txClothingAllowance;
+    private javax.swing.JLabel lblTin;
     private javax.swing.JTextField txtAddress;
     private javax.swing.JTextField txtBasicSalary;
     private javax.swing.JTextField txtBirthday;
+    private javax.swing.JTextField txtClothingAllowance;
     private javax.swing.JTextField txtFirstName;
     private javax.swing.JTextField txtGrossSemiMonthly;
     private javax.swing.JTextField txtHourlyRate;
     private javax.swing.JTextField txtLastName;
-    private javax.swing.JTextField txtPAGIBIG;
+    private javax.swing.JTextField txtPagibig;
     private javax.swing.JTextField txtPhilHealth;
     private javax.swing.JTextField txtPhoneAllowance;
     private javax.swing.JTextField txtPhoneNumber;
     private javax.swing.JTextField txtRiceSubsidy;
     private javax.swing.JTextField txtSss;
-    private javax.swing.JTextField txtTIN;
+    private javax.swing.JTextField txtTin;
     // End of variables declaration//GEN-END:variables
 }

@@ -7,6 +7,7 @@ package ph.motorph.ui;
 import javax.swing.table.DefaultTableModel;
 import ph.motorph.dao.CsvEmployeeRepository;
 import ph.motorph.model.employee.Employee;
+import ph.motorph.controller.EmployeeFormController;
 import java.util.List;
 
 public class EmployeeManagementUI extends javax.swing.JFrame {
@@ -144,57 +145,42 @@ public class EmployeeManagementUI extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnViewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewActionPerformed
-        int selectedRow = tblEmployees.getSelectedRow();
-        if (selectedRow == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to view.");
-            return;
+    int selectedRow = tblEmployees.getSelectedRow();
+        if (selectedRow != -1) {
+            int empId = (int) tblEmployees.getValueAt(selectedRow, 0);
+            new EmployeeFormController(employeeDirectory, empId, "VIEW", null);
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to view.", "No Selection", javax.swing.JOptionPane.WARNING_MESSAGE);
         }
-
-        int empId = (int) tblEmployees.getValueAt(selectedRow, 0);
-        ph.motorph.model.employee.Employee emp = employeeDirectory.getEmployee(empId);
-
-        // Open the form using Constructor 2 (Pre-filled, isViewOnly = TRUE)
-        EmployeeForm viewForm = new EmployeeForm(employeeDirectory, emp, true);
-        viewForm.setTitle("View Employee Details");
-        viewForm.setLocationRelativeTo(this);
-        viewForm.setVisible(true);
     }//GEN-LAST:event_btnViewActionPerformed
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-        int selectedRow = tblEmployees.getSelectedRow();
-        if (selectedRow == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to edit.");
-            return;
+    int selectedRow = tblEmployees.getSelectedRow();
+        if (selectedRow != -1) {
+            int empId = (int) tblEmployees.getValueAt(selectedRow, 0);
+            new EmployeeFormController(employeeDirectory, empId, "EDIT", () -> loadEmployeeData());
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to edit.", "No Selection", javax.swing.JOptionPane.WARNING_MESSAGE);
         }
-
-        int empId = (int) tblEmployees.getValueAt(selectedRow, 0);
-        ph.motorph.model.employee.Employee emp = employeeDirectory.getEmployee(empId);
-
-        // Open the form using Constructor 2 (Pre-filled, isViewOnly = FALSE)
-        EmployeeForm editForm = new EmployeeForm(employeeDirectory, emp, false);
-        editForm.setTitle("Edit Employee Details");
-        editForm.setLocationRelativeTo(this);
-        editForm.setVisible(true);
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-        // Open the form using Constructor 1 (Blank for adding)
-        EmployeeForm addForm = new EmployeeForm(employeeDirectory);
-        addForm.setLocationRelativeTo(this);
-        addForm.setVisible(true);
+     new EmployeeFormController(employeeDirectory, -1, "ADD", () -> loadEmployeeData());
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        int selectedRow = tblEmployees.getSelectedRow();
+   int selectedRow = tblEmployees.getSelectedRow();
         
         if (selectedRow == -1) {
             javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to delete.", "No Selection", javax.swing.JOptionPane.WARNING_MESSAGE);
             return;
         }
 
+        // Get the ID and Last Name from the selected row
         int employeeId = (int) tblEmployees.getValueAt(selectedRow, 0);
         String lastName = (String) tblEmployees.getValueAt(selectedRow, 1);
 
+        // Ask for confirmation before deleting
         int confirm = javax.swing.JOptionPane.showConfirmDialog(this,
             "Are you sure you want to permanently delete Employee " + employeeId + " (" + lastName + ")?",
             "Confirm Delete",
@@ -202,10 +188,11 @@ public class EmployeeManagementUI extends javax.swing.JFrame {
             javax.swing.JOptionPane.WARNING_MESSAGE);
 
         if (confirm == javax.swing.JOptionPane.YES_OPTION) {
-            // 4. Tell the Service to delete the employee. 
+            // Tell the Service to delete the employee
             employeeDirectory.deleteEmployee(employeeId); 
             
-            loadEmployeeData(); // Refresh the table
+            // Refresh the table immediately
+            loadEmployeeData(); 
             
             javax.swing.JOptionPane.showMessageDialog(this, "Employee deleted successfully!");
         }

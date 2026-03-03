@@ -40,7 +40,7 @@ public class main {
                 25000.0  // semi-monthly
         );
         Employee emp = new RegularEmployee(1001, "Manuel III", "Garcia", details, position, comp);
-        directory.saveEmployee(emp);
+        
 
         // Compute payslip
         LocalDate from = LocalDate.of(2024, 6, 1);
