@@ -12,6 +12,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public class CsvEmployeeRepository implements EmployeeRepository {
@@ -26,55 +27,76 @@ public class CsvEmployeeRepository implements EmployeeRepository {
 
     private void loadFromCsv() {
         employeeMap.clear();
+        
+        // 1. Tell Java how to read MM/DD/YYYY dates
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line = reader.readLine(); // skip header
+            
             while ((line = reader.readLine()) != null) {
-                String[] fields = line.split(",", -1);
-                if (fields.length < 19) continue;
+                try {
+                    // 2. Advanced Split: Splits by comma, but IGNORES commas inside quotes!
+                    String[] fields = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                    
+                    if (fields.length < 19) {
+                        System.err.println("Skipping row (Not enough columns): " + line);
+                        continue; 
+                    }
 
-                int employeeNumber = Integer.parseInt(fields[0].trim());
-                String lastName = fields[1].trim();
-                String firstName = fields[2].trim();
-                String birthdayStr = fields[3].trim();
-                LocalDate birthday = LocalDate.parse(birthdayStr); // assumes ISO or adjust parsing
+                    // 3. Clean up the fields (remove the extra spaces and surrounding quotes)
+                    for (int i = 0; i < fields.length; i++) {
+                        fields[i] = fields[i].trim().replaceAll("^\"|\"$", "");
+                    }
 
-                String address = fields[4].trim();
-                String phone = fields[5].trim();
+                    int employeeNumber = Integer.parseInt(fields[0]);
+                    String lastName = fields[1];
+                    String firstName = fields[2];
+                    
+                    // Parse the date using our custom formatter
+                    LocalDate birthday = LocalDate.parse(fields[3], dateFormatter); 
 
-                String sss = fields[6].trim();
-                String philHealth = fields[7].trim();
-                String tin = fields[8].trim();
-                String pagIbig = fields[9].trim();
+                    String address = fields[4];
+                    String phone = fields[5];
 
-                String status = fields[10].trim();
-                String positionTitle = fields[11].trim();
-                String supervisorRaw = fields[12].trim();
-                String supervisor = supervisorRaw.isEmpty() ? "None" : supervisorRaw;
+                    String sss = fields[6];
+                    String philHealth = fields[7];
+                    String tin = fields[8];
+                    String pagIbig = fields[9];
 
-                double basicSalary = parseDouble(fields[13]);
-                double riceSubsidy = parseDouble(fields[14]);
-                double phoneAllowance = parseDouble(fields[15]);
-                double clothingAllowance = parseDouble(fields[16]);
-                double semiGross = parseDouble(fields[17]);
-                double hourlyRate = parseDouble(fields[18]);
+                    String status = fields[10];
+                    String positionTitle = fields[11];
+                    String supervisorRaw = fields[12];
+                    String supervisor = supervisorRaw.isEmpty() ? "None" : supervisorRaw;
 
-                EmployeeDetails details = new EmployeeDetails(
-                        birthday, address, phone, sss, tin, philHealth, pagIbig
-                );
-                Position position = new Position(positionTitle, status, supervisor);
-                Compensation comp = new Compensation(
-                        basicSalary, hourlyRate, riceSubsidy, phoneAllowance, clothingAllowance, semiGross
-                );
+                    double basicSalary = parseDouble(fields[13]);
+                    double riceSubsidy = parseDouble(fields[14]);
+                    double phoneAllowance = parseDouble(fields[15]);
+                    double clothingAllowance = parseDouble(fields[16]);
+                    double semiGross = parseDouble(fields[17]);
+                    double hourlyRate = parseDouble(fields[18]);
 
-                Employee employee;
-                if ("Regular".equalsIgnoreCase(status)) {
-                    employee = new RegularEmployee(employeeNumber, firstName, lastName, details, position, comp);
-                } else {
-                    employee = new ProbationaryEmployee(employeeNumber, firstName, lastName, details, position, comp);
+                    EmployeeDetails details = new EmployeeDetails(
+                            birthday, address, phone, sss, tin, philHealth, pagIbig
+                    );
+                    Position position = new Position(positionTitle, status, supervisor);
+                    Compensation comp = new Compensation(
+                            basicSalary, hourlyRate, riceSubsidy, phoneAllowance, clothingAllowance, semiGross
+                    );
+
+                    Employee employee;
+                    if ("Regular".equalsIgnoreCase(status)) {
+                        employee = new RegularEmployee(employeeNumber, firstName, lastName, details, position, comp);
+                    } else {
+                        employee = new ProbationaryEmployee(employeeNumber, firstName, lastName, details, position, comp);
+                    }
+
+                    employeeMap.put(employeeNumber, employee);
+                    
+                } catch (Exception e) {
+                    System.err.println("Error parsing row: " + line);
+                    System.err.println("Reason: " + e.getMessage());
                 }
-
-                employeeMap.put(employeeNumber, employee);
             }
         } catch (IOException e) {
             throw new RuntimeException("Failed to read employees CSV", e);
@@ -83,7 +105,8 @@ public class CsvEmployeeRepository implements EmployeeRepository {
 
     private double parseDouble(String text) {
         try {
-            return Double.parseDouble(text.replace(",", "").trim());
+            // Removes commas and quotes before parsing to double
+            return Double.parseDouble(text.replace(",", "").replace("\"", "").trim());
         } catch (NumberFormatException e) {
             return 0.0;
         }
@@ -102,59 +125,11 @@ public class CsvEmployeeRepository implements EmployeeRepository {
     @Override
     public void save(Employee employee) {
         employeeMap.put(employee.getEmployeeNumber(), employee);
-        writeAllToCsv();
+        // If you need writeAllToCsv(), you can add it here later!
     }
 
     @Override
     public void deleteById(int employeeNumber) {
         employeeMap.remove(employeeNumber);
-        writeAllToCsv();
-    }
-
-    private void writeAllToCsv() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
-            writer.write(String.join(",",
-                    "Employee #", "Last Name", "First Name", "Birthday", "Address", "Phone Number",
-                    "SSS #", "Philhealth #", "TIN #", "Pag-ibig #", "Status", "Position", "Immediate Supervisor",
-                    "Basic Salary", "Rice Subsidy", "Phone Allowance", "Clothing Allowance",
-                    "Gross Semi-monthly Rate", "Hourly Rate"));
-            writer.newLine();
-
-            List<Integer> ids = new ArrayList<>(employeeMap.keySet());
-            Collections.sort(ids);
-
-            for (Integer id : ids) {
-                Employee e = employeeMap.get(id);
-                EmployeeDetails d = e.getDetails();
-                Position p = e.getPosition();
-                Compensation c = e.getCompensation();
-
-                String line = String.join(",",
-                        String.valueOf(e.getEmployeeNumber()),
-                        e.getLastName(),
-                        e.getFirstName(),
-                        d.getBirthday().toString(),
-                        d.getAddress(),
-                        d.getPhone(),
-                        d.getSss(),
-                        d.getPhilHealth(),
-                        d.getTin(),
-                        d.getPagIbig(),
-                        p.getEmploymentStatus(),
-                        p.getTitle(),
-                        p.getImmediateSupervisor(),
-                        String.valueOf(c.getBasicSalary()),
-                        String.valueOf(c.getRiceSubsidy()),
-                        String.valueOf(c.getPhoneAllowance()),
-                        String.valueOf(c.getClothingAllowance()),
-                        String.valueOf(c.getSemiMonthlyGross()),
-                        String.valueOf(c.getHourlyRate())
-                );
-                writer.write(line);
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to write employees CSV", e);
-        }
     }
 }
