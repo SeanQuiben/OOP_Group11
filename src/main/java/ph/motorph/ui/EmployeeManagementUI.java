@@ -9,35 +9,30 @@ import ph.motorph.dao.CsvEmployeeRepository;
 import ph.motorph.model.employee.Employee;
 import java.util.List;
 
-/**
- *
- * @author reputationmgmtspecialist
- */
 public class EmployeeManagementUI extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EmployeeManagementUI.class.getName());
+    // 1. The UI only knows about the Service Layer now!
+    private final ph.motorph.service.EmployeeDirectory employeeDirectory;
 
-    /**
-     * Creates new form EmployeeManagementUI
-     */
     public EmployeeManagementUI() {
         initComponents();
+        
+        // File path
+        String filePath = "src/main/resources/Employee Details.csv"; 
+        ph.motorph.dao.EmployeeRepository repo = new ph.motorph.dao.CsvEmployeeRepository(filePath);
+        this.employeeDirectory = new ph.motorph.service.EmployeeDirectory(repo);
+        
         loadEmployeeData();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
     }
+
     private void loadEmployeeData() {
         try {
             String[] columnNames = {"Employee No.", "Last Name", "First Name", "SSS", "PhilHealth", "TIN", "Pag-IBIG"};
             javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(columnNames, 0);
             
-            //1. Load Employee Details csv
-            String filePath = "src/main/resources/Employee Details.csv"; 
-            
-            ph.motorph.dao.CsvEmployeeRepository repo = new ph.motorph.dao.CsvEmployeeRepository(filePath);
-            java.util.List<ph.motorph.model.employee.Employee> employees = repo.findAll();
-            
-            // 2. Visible Pop-up Debugger
-            javax.swing.JOptionPane.showMessageDialog(this, "Success! Found " + employees.size() + " employees.");
+            // 3. Ask the SERVICE for the employees (No repository logic here!)
+            java.util.List<ph.motorph.model.employee.Employee> employees = employeeDirectory.getAllEmployees();
             
             for (ph.motorph.model.employee.Employee emp : employees) {
                 Object[] rowData = {
@@ -51,17 +46,13 @@ public class EmployeeManagementUI extends javax.swing.JFrame {
                 };
                 model.addRow(rowData);
             }
-            
             tblEmployees.setModel(model);
 
         } catch (Exception e) {
-            // 3. If it crashes, this will physically pop up and tell us WHY
             javax.swing.JOptionPane.showMessageDialog(this, "CRASH ERROR: " + e.getMessage(), "Error Loading Data", javax.swing.JOptionPane.ERROR_MESSAGE);
-            e.printStackTrace(); // This forces it into the console too
+            e.printStackTrace(); 
         }
     }
-    
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -71,8 +62,16 @@ public class EmployeeManagementUI extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblEmployees = new javax.swing.JTable();
+        jLabel2 = new javax.swing.JLabel();
+        btnView = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnAdd = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
+
+        jLabel1.setText("jLabel1");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -89,25 +88,128 @@ public class EmployeeManagementUI extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(tblEmployees);
 
+        jLabel2.setText("Employee Data");
+
+        btnView.setText("View Employee");
+        btnView.addActionListener(this::btnViewActionPerformed);
+
+        btnEdit.setText("Edit Employee");
+        btnEdit.addActionListener(this::btnEditActionPerformed);
+
+        btnAdd.setText("Add Employee");
+        btnAdd.addActionListener(this::btnAddActionPerformed);
+
+        btnDelete.setText("Delete Employee");
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(160, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(157, 157, 157))
+                .addGap(33, 33, 33)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnDelete, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnAdd, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnEdit, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnView, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 43, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel2)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(35, 35, 35))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(83, 83, 83)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(92, Short.MAX_VALUE))
+                .addGap(12, 12, 12)
+                .addComponent(jLabel2)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(57, 57, 57)
+                        .addComponent(btnView)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnEdit)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnAdd)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnDelete)))
+                .addContainerGap(40, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnViewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewActionPerformed
+        int selectedRow = tblEmployees.getSelectedRow();
+        if (selectedRow == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to view.");
+            return;
+        }
+
+        int empId = (int) tblEmployees.getValueAt(selectedRow, 0);
+        ph.motorph.model.employee.Employee emp = employeeDirectory.getEmployee(empId);
+
+        // Open the form using Constructor 2 (Pre-filled, isViewOnly = TRUE)
+        EmployeeForm viewForm = new EmployeeForm(employeeDirectory, emp, true);
+        viewForm.setTitle("View Employee Details");
+        viewForm.setLocationRelativeTo(this);
+        viewForm.setVisible(true);
+    }//GEN-LAST:event_btnViewActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        int selectedRow = tblEmployees.getSelectedRow();
+        if (selectedRow == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to edit.");
+            return;
+        }
+
+        int empId = (int) tblEmployees.getValueAt(selectedRow, 0);
+        ph.motorph.model.employee.Employee emp = employeeDirectory.getEmployee(empId);
+
+        // Open the form using Constructor 2 (Pre-filled, isViewOnly = FALSE)
+        EmployeeForm editForm = new EmployeeForm(employeeDirectory, emp, false);
+        editForm.setTitle("Edit Employee Details");
+        editForm.setLocationRelativeTo(this);
+        editForm.setVisible(true);
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        // Open the form using Constructor 1 (Blank for adding)
+        EmployeeForm addForm = new EmployeeForm(employeeDirectory);
+        addForm.setLocationRelativeTo(this);
+        addForm.setVisible(true);
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        int selectedRow = tblEmployees.getSelectedRow();
+        
+        if (selectedRow == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select an employee to delete.", "No Selection", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int employeeId = (int) tblEmployees.getValueAt(selectedRow, 0);
+        String lastName = (String) tblEmployees.getValueAt(selectedRow, 1);
+
+        int confirm = javax.swing.JOptionPane.showConfirmDialog(this,
+            "Are you sure you want to permanently delete Employee " + employeeId + " (" + lastName + ")?",
+            "Confirm Delete",
+            javax.swing.JOptionPane.YES_NO_OPTION,
+            javax.swing.JOptionPane.WARNING_MESSAGE);
+
+        if (confirm == javax.swing.JOptionPane.YES_OPTION) {
+            // 4. Tell the Service to delete the employee. 
+            employeeDirectory.deleteEmployee(employeeId); 
+            
+            loadEmployeeData(); // Refresh the table
+            
+            javax.swing.JOptionPane.showMessageDialog(this, "Employee deleted successfully!");
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
 
     /**
      * @param args the command line arguments
@@ -126,7 +228,7 @@ public class EmployeeManagementUI extends javax.swing.JFrame {
                 }
             }
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+          
         }
         //</editor-fold>
 
@@ -135,6 +237,12 @@ public class EmployeeManagementUI extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnView;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tblEmployees;
     // End of variables declaration//GEN-END:variables
