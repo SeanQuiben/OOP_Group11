@@ -69,3 +69,4 @@ public class PayslipController {
         view.setNetPay(df.format(payslip.getNetPay()));
     }
 }
+
